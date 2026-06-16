@@ -1,0 +1,10 @@
+cat > .gitignore <<'EOF'
+node_modules/
+.next/
+dist/
+build/
+.DS_Store
+.env
+.env.local
+.vercel/
+EOF
