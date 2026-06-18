@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project File Relationships</title>
+    <style>
+      :root {
+        --ink: #18202b;
+        --muted: #5f6b7a;
+        --paper: #f7f4ed;
+        --panel: #ffffff;
+        --line: #d9d3c7;
+        --blue: #2f6f9f;
+        --green: #39745f;
+        --gold: #b7791f;
+        --rose: #ad4d65;
+        --shadow: 0 18px 50px rgba(31, 37, 46, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(47, 111, 159, 0.16), transparent 34rem),
+          linear-gradient(135deg, #fbfaf7 0%, var(--paper) 58%, #edf3f4 100%);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .page {
+        width: min(1160px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 56px 0 64px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+        gap: 32px;
+        align-items: stretch;
+        margin-bottom: 34px;
+      }
+
+      .intro,
+      .summary-card,
+      .panel,
+      .file-card {
+        border: 1px solid rgba(24, 32, 43, 0.08);
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+      }
+
+      .intro {
+        border-radius: 28px;
+        padding: 40px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: var(--green);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 10px;
+        height: 10px;
+        content: "";
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: 0;
+        line-height: 1.08;
+      }
+
+      h1 {
+        max-width: 760px;
+        font-size: clamp(2.45rem, 6vw, 5.1rem);
+      }
+
+      .lead {
+        max-width: 760px;
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: 1.12rem;
+      }
+
+      .summary-card {
+        border-radius: 24px;
+        padding: 28px;
+      }
+
+      .summary-card h2 {
+        margin-bottom: 18px;
+        font-size: 1.25rem;
+      }
+
+      .stack-list {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .stack-list li {
+        display: grid;
+        grid-template-columns: 14px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        color: var(--muted);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        margin-top: 7px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      .dot.green {
+        background: var(--green);
+      }
+
+      .dot.gold {
+        background: var(--gold);
+      }
+
+      .dot.rose {
+        background: var(--rose);
+      }
+
+      code {
+        padding: 0.12rem 0.38rem;
+        border: 1px solid rgba(24, 32, 43, 0.09);
+        border-radius: 8px;
+        background: #f2efe8;
+        color: #263040;
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.92em;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 34px 0 16px;
+      }
+
+      .section-title h2 {
+        font-size: clamp(1.75rem, 3vw, 2.45rem);
+      }
+
+      .section-title p {
+        max-width: 560px;
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        position: relative;
+      }
+
+      .flow::before {
+        position: absolute;
+        top: 54px;
+        right: 11%;
+        left: 11%;
+        height: 2px;
+        content: "";
+        background: linear-gradient(90deg, var(--blue), var(--green), var(--gold), var(--rose));
+        opacity: 0.45;
+      }
+
+      .file-card {
+        position: relative;
+        min-height: 222px;
+        border-radius: 20px;
+        padding: 22px;
+        overflow: hidden;
+      }
+
+      .file-card::before {
+        display: grid;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 18px;
+        place-items: center;
+        border-radius: 18px;
+        color: #fff;
+        background: var(--accent);
+        content: attr(data-step);
+        font-weight: 900;
+        font-size: 1.4rem;
+        box-shadow: 0 10px 24px rgba(24, 32, 43, 0.18);
+      }
+
+      .file-card h3 {
+        margin-bottom: 9px;
+        font-size: 1.08rem;
+      }
+
+      .file-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+
+      .panel {
+        border-radius: 24px;
+        padding: 28px;
+      }
+
+      .map {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr 1fr;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .node-column {
+        display: grid;
+        gap: 12px;
+      }
+
+      .node {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        background: #fffaf1;
+      }
+
+      .node strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .node span {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .center-node {
+        position: relative;
+        border: 2px solid rgba(47, 111, 159, 0.38);
+        border-radius: 24px;
+        padding: 26px;
+        text-align: center;
+        background: #f6fbff;
+      }
+
+      .center-node::before,
+      .center-node::after {
+        position: absolute;
+        top: 50%;
+        width: 34px;
+        height: 2px;
+        content: "";
+        background: var(--line);
+      }
+
+      .center-node::before {
+        left: -35px;
+      }
+
+      .center-node::after {
+        right: -35px;
+      }
+
+      .center-node strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1.35rem;
+      }
+
+      .center-node p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .mini {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .mini h3 {
+        margin-bottom: 10px;
+        color: var(--blue);
+        font-size: 1.05rem;
+      }
+
+      .mini p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .callout {
+        margin-top: 18px;
+        border-left: 5px solid var(--green);
+        border-radius: 18px;
+        padding: 18px 20px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--muted);
+      }
+
+      @media (max-width: 920px) {
+        .hero,
+        .map,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .flow {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .flow::before,
+        .center-node::before,
+        .center-node::after {
+          display: none;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .page {
+          width: min(100% - 24px, 1160px);
+          padding-top: 24px;
+        }
+
+        .intro,
+        .summary-card,
+        .panel {
+          padding: 22px;
+          border-radius: 20px;
+        }
+
+        .flow {
+          grid-template-columns: 1fr;
+        }
+
+        .section-title {
+          display: block;
+        }
+
+        .section-title p {
+          margin-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="intro">
+          <div class="eyebrow">Project map</div>
+          <h1 id="page-title">How this AGENTS.md site fits together</h1>
+          <p class="lead">
+            This repository is a Next.js website. The page route gathers React
+            components, the components display content and assets, and the
+            configuration files tell the tools how to build, type-check, and
+            style everything.
+          </p>
+        </div>
+
+        <aside class="summary-card" aria-labelledby="quick-summary">
+          <h2 id="quick-summary">At a glance</h2>
+          <ul class="stack-list">
+            <li>
+              <span class="dot"></span>
+              <span><code>pages/</code> defines the routes users visit.</span>
+            </li>
+            <li>
+              <span class="dot green"></span>
+              <span><code>components/</code> holds reusable page sections.</span>
+            </li>
+            <li>
+              <span class="dot gold"></span>
+              <span><code>public/</code> stores images, icons, and logos served as-is.</span>
+            </li>
+            <li>
+              <span class="dot rose"></span>
+              <span><code>package.json</code>, <code>tsconfig.json</code>, and config files shape the developer workflow.</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+
+      <section aria-labelledby="flow-title">
+        <div class="section-title">
+          <h2 id="flow-title">The page pipeline</h2>
+          <p>
+            A visitor sees one polished page, but it is assembled from several
+            layers that each have a specific job.
+          </p>
+        </div>
+
+        <div class="flow">
+          <article class="file-card" style="--accent: var(--blue)" data-step="1">
+            <h3><code>pages/_app.tsx</code></h3>
+            <p>
+              Wraps every page, imports global styles, sets social metadata,
+              and mounts Vercel Analytics.
+            </p>
+          </article>
+
+          <article class="file-card" style="--accent: var(--green)" data-step="2">
+            <h3><code>pages/index.tsx</code></h3>
+            <p>
+              The home route. It orders the hero, examples, compatibility,
+              how-to, FAQ, and footer sections.
+            </p>
+          </article>
+
+          <article class="file-card" style="--accent: var(--gold)" data-step="3">
+            <h3><code>components/*.tsx</code></h3>
+            <p>
+              Section components keep the page readable: each file owns one
+              visible part of the site.
+            </p>
+          </article>
+
+          <article class="file-card" style="--accent: var(--rose)" data-step="4">
+            <h3><code>public/</code> and styles</h3>
+            <p>
+              Static assets and Tailwind classes provide the logos, favicons,
+              Open Graph image, colors, spacing, and typography.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="relationship-title">
+        <div class="section-title">
+          <h2 id="relationship-title">Relationship map</h2>
+          <p>
+            Think of <code>pages/index.tsx</code> as the table of contents for
+            the experience. Most other files either feed it content, decorate
+            it, or configure the tools around it.
+          </p>
+        </div>
+
+        <div class="map">
+          <div class="node-column">
+            <div class="node">
+              <strong><code>README.md</code></strong>
+              <span>Explains the project to humans and documents local setup.</span>
+            </div>
+            <div class="node">
+              <strong><code>AGENTS.md</code></strong>
+              <span>Gives coding agents repo-specific development instructions.</span>
+            </div>
+            <div class="node">
+              <strong><code>package.json</code></strong>
+              <span>Defines scripts like <code>dev</code> and lists app dependencies.</span>
+            </div>
+          </div>
+
+          <div class="center-node">
+            <strong><code>pages/index.tsx</code></strong>
+            <p>
+              Imports section components, fetches GitHub contributor data, and
+              returns the complete landing page.
+            </p>
+          </div>
+
+          <div class="node-column">
+            <div class="node">
+              <strong><code>components/Hero.tsx</code></strong>
+              <span>Introduces AGENTS.md and links to examples and GitHub.</span>
+            </div>
+            <div class="node">
+              <strong><code>components/CompatibilitySection.tsx</code></strong>
+              <span>Uses logo files from <code>public/logos/</code> to show supported tools.</span>
+            </div>
+            <div class="node">
+              <strong><code>components/CodeExample.tsx</code></strong>
+              <span>Displays copyable AGENTS.md examples in styled code blocks.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="concepts-title">
+        <div class="section-title">
+          <h2 id="concepts-title">Key concepts</h2>
+          <p>
+            These are the patterns you will see repeated throughout the project.
+          </p>
+        </div>
+
+        <div class="grid">
+          <article class="mini">
+            <h3>Routes compose views</h3>
+            <p>
+              In the Pages Router, files inside <code>pages/</code> become
+              routes. This project mainly uses one route: the home page.
+            </p>
+          </article>
+
+          <article class="mini">
+            <h3>Components isolate sections</h3>
+            <p>
+              Files like <code>WhySection.tsx</code> and
+              <code>FAQSection.tsx</code> make the landing page easier to scan,
+              change, and reuse.
+            </p>
+          </article>
+
+          <article class="mini">
+            <h3>Assets are referenced by path</h3>
+            <p>
+              Anything in <code>public/</code> is available from the site root,
+              so <code>/logos/codex.svg</code> points to
+              <code>public/logos/codex.svg</code>.
+            </p>
+          </article>
+
+          <article class="mini">
+            <h3>Styles are mostly utility classes</h3>
+            <p>
+              Tailwind utility classes live directly in the JSX, while
+              <code>styles/globals.css</code> handles fonts, theme variables,
+              and a few shared rules.
+            </p>
+          </article>
+
+          <article class="mini">
+            <h3>Data can be prepared at page level</h3>
+            <p>
+              <code>getStaticProps</code> in <code>pages/index.tsx</code>
+              fetches contributor avatars and counts for the example cards.
+            </p>
+          </article>
+
+          <article class="mini">
+            <h3>Config files guide the tools</h3>
+            <p>
+              <code>next.config.ts</code>, <code>tsconfig.json</code>, and
+              <code>postcss.config.mjs</code> tell Next, TypeScript, and
+              Tailwind how to process the app.
+            </p>
+          </article>
+        </div>
+
+        <div class="callout">
+          When you edit this project, the safest mental model is:
+          change content in a component, change page order in
+          <code>pages/index.tsx</code>, change shared visual rules in
+          <code>styles/globals.css</code>, and add static files under
+          <code>public/</code>.
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

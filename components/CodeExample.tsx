@@ -110,7 +110,10 @@ function renderLineWithInlineCode(line: string): React.ReactNode {
     if (part.startsWith("`") && part.endsWith("`")) {
       // This is inline code
       return (
-        <span key={index} className="bg-gray-200 dark:bg-gray-800 px-1 rounded">
+        <span
+          key={index}
+          className="rounded bg-green-200 px-1 text-green-950 dark:bg-green-300 dark:text-green-950"
+        >
           {part}
         </span>
       );
